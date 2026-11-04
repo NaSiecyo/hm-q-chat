@@ -1,0 +1,45 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        // 最低兼容 HarmonyOS 5.0.0（API 12）：同一个 HAP 可安装到 HarmonyOS 5 / 6 / 7。
+        "compatibleSdkVersion": "5.0.0(12)",
+        // 目标版本固定为 5.0.0(12)：在 6 / 7 上按兼容行为运行，避免系统行为随版本漂移。
+        // 若要针对 7 的新行为做定向验证，改成 "7.0.0(26)" 并用 API 26 的 SDK 构建。
+        "targetSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

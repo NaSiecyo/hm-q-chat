@@ -1,0 +1,44 @@
+# ---- HarmonyOS / DevEco 构建产物 ----
+/build/
+**/build/
+/oh_modules/
+**/oh_modules/
+/.hvigor/
+/.clangd/
+/.clang-format
+/.clang-tidy
+/.cxx/
+/.preview/
+**/.preview/
+/entry/.preview/
+*.hap
+*.hsp
+*.app
+*.har
+
+# ---- IDE / 本地配置 ----
+/.idea/
+/.vscode/
+*.iml
+/local.properties
+/entry/local.properties
+**/BuildProfile.ets
+/.appanalyzer/
+
+# ---- 签名材料（绝对不能提交）----
+*.p12
+*.cer
+*.p7b
+*.csr
+*.keystore
+*.jks
+/signature/
+/signaturefiles/
+
+# ---- 依赖 ----
+node_modules/
+
+# ---- 系统垃圾文件 ----
+.DS_Store
+Thumbs.db
+desktop.ini

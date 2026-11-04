@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "QQ for HarmonyOS watch, powered by NapCat."
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "QQ Watch"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "QQ"
+    }
+  ]
+}
