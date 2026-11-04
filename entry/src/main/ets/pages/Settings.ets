@@ -221,10 +221,11 @@ struct Settings {
         })
 
       Row() {
-        Circle()
+        Row()
           .width(6)
           .height(6)
-          .fill(this.statusColor())
+          .borderRadius(3)
+          .backgroundColor(this.statusColor())
         Text(this.statusText())
           .fontSize(10)
           .fontColor($r('app.color.qq_text_secondary'))
@@ -321,6 +322,24 @@ struct Settings {
         this.confirmClear = false;
         ChatStore.clearAllMessages();
         Compat.toast('本地消息已清空');
+      })
+      Divider()
+        .strokeWidth(0.5)
+        .color($r('app.color.qq_divider'))
+      Row() {
+        Text('接口调试')
+          .fontSize(11)
+          .fontColor($r('app.color.qq_text'))
+        Blank()
+        Text('›')
+          .fontSize(14)
+          .fontColor($r('app.color.qq_text_tertiary'))
+      }
+      .width('100%')
+      .height(32)
+      .alignItems(VerticalAlign.Center)
+      .onClick(() => {
+        Compat.openPage('pages/Api');
       })
     }
     .width('100%')

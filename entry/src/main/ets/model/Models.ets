@@ -148,6 +148,22 @@ export interface OneBotForwardResult {
   messages?: OneBotHistoryItem[];
 }
 
+/** One file row of get_group_root_files. */
+export interface OneBotGroupFile {
+  file_id?: string;
+  file_name?: string;
+  file_size?: number;
+  busid?: number;
+  upload_time?: number;
+  uploader_name?: string;
+}
+
+/** Answer of get_group_root_files / get_group_files_by_folder. */
+export interface OneBotGroupFilesResult {
+  files?: OneBotGroupFile[];
+  folders?: Object[];
+}
+
 /** One NapCat account the watch can switch between. */
 export class AccountProfile {
   id: string;

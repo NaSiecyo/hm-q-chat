@@ -4,6 +4,8 @@
     "pages/Chat",
     "pages/Settings",
     "pages/Members",
-    "pages/Notices"
+    "pages/Notices",
+    "pages/Api",
+    "pages/Files"
   ]
 }

@@ -90,24 +90,32 @@ export class SettingsStore {
 
   /** Writes the profile list, the selected profile, and the vibration switch. */
   static async save(context: common.Context, snapshot: SettingsSnapshot): Promise<void> {
-    const prefs = await SettingsStore.store(context);
-    if (prefs === undefined) {
-      return;
+    try {
+      const prefs = await SettingsStore.store(context);
+      if (prefs === undefined) {
+        return;
+      }
+      await prefs.put(KEY_PROFILES, JSON.stringify(snapshot.profiles));
+      await prefs.put(KEY_ACTIVE, snapshot.activeId);
+      await prefs.put(KEY_VIBRATE, snapshot.vibrate);
+      await prefs.flush();
+    } catch (error) {
+      console.error(`[qq-watch] saving settings failed: ${error}`);
     }
-    await prefs.put(KEY_PROFILES, JSON.stringify(snapshot.profiles));
-    await prefs.put(KEY_ACTIVE, snapshot.activeId);
-    await prefs.put(KEY_VIBRATE, snapshot.vibrate);
-    await prefs.flush();
   }
 
   /** Writes only the vibration switch. */
   static async saveVibrate(context: common.Context, vibrate: boolean): Promise<void> {
-    const prefs = await SettingsStore.store(context);
-    if (prefs === undefined) {
-      return;
+    try {
+      const prefs = await SettingsStore.store(context);
+      if (prefs === undefined) {
+        return;
+      }
+      await prefs.put(KEY_VIBRATE, vibrate);
+      await prefs.flush();
+    } catch (error) {
+      console.error(`[qq-watch] saving the vibration switch failed: ${error}`);
     }
-    await prefs.put(KEY_VIBRATE, vibrate);
-    await prefs.flush();
   }
 
   private static async store(context: common.Context): Promise<preferences.Preferences | undefined> {

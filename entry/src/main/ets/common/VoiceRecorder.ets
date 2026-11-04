@@ -43,7 +43,8 @@ export class VoiceRecorder {
     }
     try {
       this.path = `${context.cacheDir}/voice_${Date.now()}.m4a`;
-      this.writeFd = fs.openSync(this.path, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
+      const file = fs.openSync(this.path, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
+      this.writeFd = file.fd;
       const recorder = await media.createAVRecorder();
       const profile: media.AVRecorderProfile = {
         audioBitrate: 48000,
@@ -140,9 +141,9 @@ export class VoiceRecorder {
         return '';
       }
       const buffer = new ArrayBuffer(stat.size);
-      const fd = fs.openSync(path, fs.OpenMode.READ_ONLY);
-      fs.readSync(fd, buffer);
-      fs.closeSync(fd);
+      const file = fs.openSync(path, fs.OpenMode.READ_ONLY);
+      fs.readSync(file.fd, buffer);
+      fs.closeSync(file.fd);
       return new util.Base64Helper().encodeToStringSync(new Uint8Array(buffer));
     } catch (error) {
       console.error(`[qq-watch] reading the recording failed: ${error}`);

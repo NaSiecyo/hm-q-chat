@@ -1,7 +1,7 @@
 {
   "modelVersion": "5.0.0",
   "name": "qq-watch",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "HarmonyOS watch QQ client powered by a NapCat OneBot 11 backend.",
   "main": "",
   "author": "",

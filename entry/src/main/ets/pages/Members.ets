@@ -128,10 +128,11 @@ struct Members {
   atAllRow() {
     Row() {
       Stack() {
-        Circle()
+        Row()
           .width(32)
           .height(32)
-          .fill($r('app.color.qq_surface_high'))
+          .borderRadius(16)
+          .backgroundColor($r('app.color.qq_surface_high'))
         Text('＠')
           .fontSize(14)
           .fontColor($r('app.color.qq_accent'))
@@ -168,10 +169,11 @@ struct Members {
   memberRow(member: OneBotGroupMember) {
     Row() {
       Stack() {
-        Circle()
+        Row()
           .width(34)
           .height(34)
-          .fill(Ui.avatarColor(this.displayName(member)))
+          .borderRadius(17)
+          .backgroundColor(Ui.avatarColor(this.displayName(member)))
         Text(Ui.initial(this.displayName(member)))
           .fontSize(13)
           .fontColor(Color.White)

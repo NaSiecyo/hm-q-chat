@@ -13,6 +13,7 @@ struct Notices {
   @StorageLink('activeChatId') activeChatId: string = '';
   @State notices: OneBotGroupNotice[] = [];
   @State loading: boolean = true;
+  @State draft: string = '';
 
   aboutToAppear(): void {
     this.load().catch((error: Error) => {
@@ -52,6 +53,7 @@ struct Notices {
           .scrollBar(BarState.Off)
           .padding({ top: 4, bottom: 4 })
         }
+        this.composer()
       }
       .width('72%')
       .height('72%')
@@ -59,6 +61,42 @@ struct Notices {
     .width('100%')
     .height('100%')
     .linearGradient({ angle: 180, colors: [['#0B0E16', 0.0], ['#05060A', 1.0]] })
+  }
+
+  @Builder
+  composer() {
+    Row() {
+      TextInput({ placeholder: '发布群公告…', text: this.draft })
+        .layoutWeight(1)
+        .height(30)
+        .fontSize(10)
+        .fontColor($r('app.color.qq_text'))
+        .placeholderColor($r('app.color.qq_text_tertiary'))
+        .backgroundColor($r('app.color.qq_surface'))
+        .borderRadius(15)
+        .border({ width: 0.5, color: $r('app.color.qq_stroke') })
+        .padding({ left: 11, right: 11 })
+        .onChange((value: string) => {
+          this.draft = value;
+        })
+      Button('发布')
+        .fontSize(11)
+        .height(28)
+        .width(46)
+        .borderRadius(14)
+        .margin({ left: 6 })
+        .backgroundColor(this.draft.trim().length > 0 ? $r('app.color.qq_accent') : $r('app.color.qq_surface_high'))
+        .fontColor(this.draft.trim().length > 0 ? Color.White : $r('app.color.qq_text_tertiary'))
+        .enabled(this.draft.trim().length > 0)
+        .onClick(() => {
+          this.publish().catch((error: Error) => {
+            console.error(`[qq-watch] publishing the notice failed: ${error}`);
+          });
+        })
+    }
+    .width('100%')
+    .height(36)
+    .alignItems(VerticalAlign.Center)
   }
 
   @Builder
@@ -119,6 +157,27 @@ struct Notices {
       return text;
     }
     return '（图片公告）';
+  }
+
+  private async publish(): Promise<void> {
+    const text = this.draft.trim();
+    if (text.length === 0) {
+      return;
+    }
+    const chat = ChatStore.find(this.activeChatId);
+    if (chat === undefined) {
+      return;
+    }
+    const groupId = parseInt(chat.id.substring(6), 10);
+    if (Number.isNaN(groupId)) {
+      return;
+    }
+    const ok = await OneBotService.shared().sendGroupNotice(groupId, text);
+    Compat.toast(ok ? '公告已发布' : '发布失败（需要管理员权限）');
+    if (ok) {
+      this.draft = '';
+      await this.load();
+    }
   }
 
   private async load(): Promise<void> {

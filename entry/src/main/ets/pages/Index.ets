@@ -53,10 +53,11 @@ struct Index {
   @Builder
   header() {
     Row() {
-      Circle()
+      Row()
         .width(7)
         .height(7)
-        .fill(this.statusColor())
+        .borderRadius(4)
+        .backgroundColor(this.statusColor())
         .shadow({ radius: 6, color: this.statusColor(), offsetX: 0, offsetY: 0 })
       Text('QQ')
         .fontSize(17)
@@ -150,10 +151,11 @@ struct Index {
           .margin({ right: 6 })
       }
       Stack() {
-        Circle()
+        Row()
           .width(40)
           .height(40)
-          .fill(Ui.avatarColor(chat.name))
+          .borderRadius(20)
+          .backgroundColor(Ui.avatarColor(chat.name))
           .opacity(chat.muted ? 0.65 : 1)
         Text(Ui.initial(chat.name))
           .fontSize(16)
@@ -228,10 +230,11 @@ struct Index {
   emptyState() {
     Column() {
       Stack() {
-        Circle()
+        Row()
           .width(68)
           .height(68)
-          .fill($r('app.color.qq_surface'))
+          .borderRadius(34)
+          .backgroundColor($r('app.color.qq_surface'))
           .border({ width: 0.8, color: $r('app.color.qq_stroke') })
         Text('QQ')
           .fontSize(21)

@@ -867,6 +867,9 @@ struct Chat {
     if (message.senderId !== 0 && !message.self) {
       actions.push('戳一戳');
     }
+    if (message.messageId !== 0) {
+      actions.push('👍');
+    }
     if (message.self && message.messageId !== 0) {
       actions.push('撤回');
     }
@@ -881,6 +884,9 @@ struct Chat {
     if (this.isGroup) {
       actions.push('群成员');
       actions.push('群公告');
+      actions.push('群文件');
+    } else {
+      actions.push('点赞 TA');
     }
     actions.push('搜索聊天记录');
     actions.push('清空聊天记录');
@@ -918,6 +924,8 @@ struct Chat {
       this.mentionName = message.sender;
     } else if (label === '戳一戳') {
       this.poke(message);
+    } else if (label === '👍') {
+      this.emojiLike(message.messageId);
     } else if (label === '撤回') {
       this.doRecall(message.messageId);
     } else if (label === '删除') {
@@ -938,6 +946,10 @@ struct Chat {
       Compat.openPage('pages/Members');
     } else if (label === '群公告') {
       Compat.openPage('pages/Notices');
+    } else if (label === '群文件') {
+      Compat.openPage('pages/Files');
+    } else if (label === '点赞 TA') {
+      this.likeChat();
     } else if (label === '搜索聊天记录') {
       this.searchActive = true;
     } else if (label === '清空聊天记录') {
@@ -991,6 +1003,20 @@ struct Chat {
     });
   }
 
+  private async likeChat(): Promise<void> {
+    const userId = parseInt(this.activeChatId.substring(8), 10);
+    if (Number.isNaN(userId)) {
+      return;
+    }
+    const ok = await OneBotService.shared().sendLike(userId, 10);
+    Compat.toast(ok ? '已点赞 10 次' : '点赞失败');
+  }
+
+  private async emojiLike(messageId: number): Promise<void> {
+    const ok = await OneBotService.shared().setEmojiLike(messageId, '128077');
+    Compat.toast(ok ? '已回应 👍' : '回应失败');
+  }
+
   private async poke(message: ChatMessage): Promise<void> {
     const chat = this.chat;
     if (chat === undefined) {
@@ -1041,6 +1067,9 @@ struct Chat {
     }
     await OneBotService.shared().loadHistory(chat);
     ChatStore.markRead(chat.id);
+    OneBotService.shared().markChatRead(chat).catch((error: Error) => {
+      console.error(`[qq-watch] reporting read state failed: ${error}`);
+    });
     setTimeout(() => {
       this.scroller.scrollEdge(Edge.Bottom);
     }, 80);

@@ -9,6 +9,8 @@ import {
   OneBotFriend,
   OneBotForwardResult,
   OneBotGroup,
+  OneBotGroupFile,
+  OneBotGroupFilesResult,
   OneBotGroupMember,
   OneBotGroupNotice,
   OneBotHistoryItem,
@@ -161,9 +163,11 @@ class GroupForwardBody {
 /** Body of get_forward_msg. */
 class ForwardContentBody {
   id: string;
+  message_id: string;
 
   constructor(id: string) {
     this.id = id;
+    this.message_id = id;
   }
 }
 
@@ -174,6 +178,75 @@ class GroupNoticeBody {
   constructor(groupId: number) {
     this.group_id = groupId;
   }
+}
+
+/** Body of send_like. */
+class LikeBody {
+  user_id: number;
+  times: number;
+
+  constructor(userId: number, times: number) {
+    this.user_id = userId;
+    this.times = times;
+  }
+}
+
+/** Body of set_msg_emoji_like. */
+class EmojiLikeBody {
+  message_id: number;
+  emoji_id: string;
+
+  constructor(messageId: number, emojiId: string) {
+    this.message_id = messageId;
+    this.emoji_id = emojiId;
+  }
+}
+
+/** Body of get_group_file_url. */
+class FileUrlBody {
+  group_id: number;
+  file_id: string;
+  busid: number;
+
+  constructor(groupId: number, fileId: string, busid: number) {
+    this.group_id = groupId;
+    this.file_id = fileId;
+    this.busid = busid;
+  }
+}
+
+/** Body of _send_group_notice. */
+class SendNoticeBody {
+  group_id: number;
+  content: string;
+
+  constructor(groupId: number, content: string) {
+    this.group_id = groupId;
+    this.content = content;
+  }
+}
+
+/** Body of mark_private_msg_as_read. */
+class MarkPrivateBody {
+  user_id: number;
+
+  constructor(userId: number) {
+    this.user_id = userId;
+  }
+}
+
+/** Body of mark_group_msg_as_read. */
+class MarkGroupBody {
+  group_id: number;
+
+  constructor(groupId: number) {
+    this.group_id = groupId;
+  }
+}
+
+/** Answer of get_group_file_url. */
+interface FileUrlResult {
+  url?: string;
 }
 
 /**
@@ -409,14 +482,108 @@ export class OneBotService {
     return members === undefined ? [] : members;
   }
 
-  /** Group notices, newest first as the server returns them. */
+  /** Group notices; NapCat exposes `_get_group_notice`, older builds `get_group_notice`. */
   async groupNotices(groupId: number): Promise<OneBotGroupNotice[]> {
     if (groupId === 0 || Number.isNaN(groupId)) {
       return [];
     }
     const body = JSON.stringify(new GroupNoticeBody(groupId));
-    const notices = await this.call<OneBotGroupNotice[]>('/get_group_notice', body);
-    return notices === undefined ? [] : notices;
+    let response = await this.request('/_get_group_notice', body);
+    if (response === undefined || response.status !== 'ok') {
+      response = await this.request('/get_group_notice', body);
+    }
+    if (response === undefined || response.data === undefined) {
+      return [];
+    }
+    return response.data as OneBotGroupNotice[];
+  }
+
+  /** Publishes one group notice. */
+  async sendGroupNotice(groupId: number, content: string): Promise<boolean> {
+    if (groupId === 0 || content.trim().length === 0) {
+      return false;
+    }
+    const body = JSON.stringify(new SendNoticeBody(groupId, content.trim()));
+    const response = await this.request('/_send_group_notice', body);
+    return response !== undefined && response.status === 'ok';
+  }
+
+  /** Likes a friend's profile the requested number of times. */
+  async sendLike(userId: number, times: number): Promise<boolean> {
+    if (userId === 0) {
+      return false;
+    }
+    const body = JSON.stringify(new LikeBody(userId, times));
+    const response = await this.request('/send_like', body);
+    return response !== undefined && response.status === 'ok';
+  }
+
+  /** Adds an emoji reaction to one message. */
+  async setEmojiLike(messageId: number, emojiId: string): Promise<boolean> {
+    if (messageId === 0) {
+      return false;
+    }
+    const body = JSON.stringify(new EmojiLikeBody(messageId, emojiId));
+    const response = await this.request('/set_msg_emoji_like', body);
+    return response !== undefined && response.status === 'ok';
+  }
+
+  /** Lists the root files of a group. */
+  async groupRootFiles(groupId: number): Promise<OneBotGroupFile[]> {
+    if (groupId === 0 || Number.isNaN(groupId)) {
+      return [];
+    }
+    const body = JSON.stringify(new GroupNoticeBody(groupId));
+    const response = await this.request('/get_group_root_files', body);
+    if (response === undefined || response.data === undefined) {
+      return [];
+    }
+    const result = response.data as OneBotGroupFilesResult;
+    return result.files === undefined ? [] : result.files;
+  }
+
+  /** Resolves the download URL of one group file. */
+  async groupFileUrl(groupId: number, fileId: string, busid: number): Promise<string> {
+    const body = JSON.stringify(new FileUrlBody(groupId, fileId, busid));
+    const response = await this.request('/get_group_file_url', body);
+    if (response === undefined || response.data === undefined) {
+      return '';
+    }
+    const result = response.data as FileUrlResult;
+    return result.url === undefined ? '' : result.url;
+  }
+
+  /** Reports the conversation as read to the server (phone side stays in sync). */
+  async markChatRead(chat: ChatSummary): Promise<void> {
+    const isGroup = chat.type === ChatType.Group;
+    const id = parseInt(isGroup ? chat.id.substring(6) : chat.id.substring(8), 10);
+    if (Number.isNaN(id)) {
+      return;
+    }
+    const body = isGroup ? JSON.stringify(new MarkGroupBody(id)) : JSON.stringify(new MarkPrivateBody(id));
+    await this.request(isGroup ? '/mark_group_msg_as_read' : '/mark_private_msg_as_read', body);
+  }
+
+  /** Generic runner used by the API console: any action, raw JSON both ways. */
+  async callAction(action: string, paramsText: string): Promise<string> {
+    const name = action.trim().replace(/^\//, '');
+    if (name.length === 0) {
+      return '{"error":"action is empty"}';
+    }
+    let body = paramsText.trim();
+    if (body.length === 0) {
+      body = '{}';
+    }
+    try {
+      JSON.parse(body);
+    } catch (error) {
+      return '{"error":"params is not valid JSON"}';
+    }
+    const response = await this.request(`/${name}`, body);
+    if (response === undefined) {
+      return '{"error":"request failed, check the HTTP endpoint"}';
+    }
+    return JSON.stringify(response);
   }
 
   /** Sends one text message as a merged-forward card. */
